@@ -27,8 +27,6 @@ class ApiProvider extends GetConnect {
     'Bootpay-User-Token': userToken,
     };
 
-    print('url: $url, headers: $headers');
-
     return get(
         url,
         contentType: 'application/json',

@@ -72,10 +72,10 @@ class ApiWebviewProvider {
     }
   }
 
-  Future<void> requestPasswordForPay(BioPayload payload, int type, {bool? doWorkNow = true}) async {
+  Future<void> requestPasswordForPay(BioPayload payload, int type, {String? cardQuota, bool? doWorkNow = true}) async {
     this.payload = payload;
     requestType = type;
-    String script = await BioConstants.getJSPasswordPay(payload);
+    String script = await BioConstants.getJSPasswordPay(payload, cardQuota: cardQuota);
     if(doWorkNow == true) {
       webView?.controller?.runJavaScript(
           callJavascriptAsync(script)

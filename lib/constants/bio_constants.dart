@@ -157,7 +157,7 @@ class BioConstants {
   }
 
 
-  static Future<String> getJSPasswordPay(BioPayload payload) async {
+  static Future<String> getJSPasswordPay(BioPayload payload, {String? cardQuota}) async {
     payload.authenticateType = "token";
     String? token = payload.token;
     if(token == null || token.isEmpty) {
@@ -167,6 +167,10 @@ class BioConstants {
     payload.token = token;
     if(payload.price! < 50000) {
       payload.extra?.cardQuota = "0";
+    } else if(cardQuota != null) {
+      // 화면에서 고른 할부 개월을 보낸다
+      payload.extra ??= BioExtra();
+      payload.extra?.cardQuota = cardQuota;
     }
 
     // if()
@@ -271,10 +275,14 @@ class BioConstants {
     //   "os": "android",
     //   "token": payload.token
     // };
+    // 통합결제에는 user token 을 보내지 않는다. 가맹점 payload 는 그대로 둔다
+    final userToken = payload.userToken;
     payload.userToken = "";
+    final String totalPay = payload.toTotalPay();
+    payload.userToken = userToken;
 
     return "Bootpay.requestPayment(" +
-        payload.toTotalPay() +
+        totalPay +
         ")" +
         ".then( function (data) {" +
         easySuccess() +

@@ -205,7 +205,7 @@ extension BCWebViewProvider on BioController {
     } else {
       requestType.value = type;
     }
-    webViewProvider?.requestPasswordForPay(payload!, requestType.value, doWorkNow: doWorkNow);
+    webViewProvider?.requestPasswordForPay(payload!, requestType.value, cardQuota: '$selectedQuota', doWorkNow: doWorkNow);
   }
 
   void removePaymentWindow() {
@@ -312,6 +312,7 @@ extension BCWebViewProviderCallback on BioController {
     ].contains(requestType.value)) {
       // getWalletList(payload?.userToken ?? '');
       isShowWebView.value = false; //카드 선택화면으로 돌아간다
+      isShowWebViewHalfSize.value = false;
       return;
     }
 
@@ -559,7 +560,11 @@ extension BCWebViewProviderCallback on BioController {
       NextJob job = NextJob();
       job.initToken = true;
       job.nextType = BioConstants.REQUEST_PASSWORD_FOR_PAY;
-      if(onCallbackNextJob != null) onCallbackNextJob!(job);
+      // 실패한 요청의 닫기 이벤트(약 300ms 뒤)가 지나간 다음 비밀번호를 다시 받는다
+      requestType.value = BioConstants.REQUEST_PASSWORD_FOR_PAY;
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if(onCallbackNextJob != null) onCallbackNextJob!(job);
+      });
 
     } else {
       requestType.value = BioConstants.REQUEST_TYPE_NONE;

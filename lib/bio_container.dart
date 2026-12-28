@@ -381,11 +381,10 @@ class BioRouterState extends State<BioContainer> {
                             if (widget.onCancel != null) {
                               widget.onCancel!('{"action":"BootpayCancel","status":-100,"message":"사용자에 의한 취소"}');
                             }
-                            bootpayClose();
-                            // if (widget.onClose != null) {
-                            //   widget.onClose!();
-                            // }
                             BootpayBio().dismiss(context);
+                            if (widget.onClose != null) {
+                              widget.onClose!();
+                            }
                             // Navigator.of(context).pop();
                           },
                         ),
@@ -644,7 +643,7 @@ class BioRouterState extends State<BioContainer> {
 
     // showWebView();
     if(!await isAblePasswordToken()) {
-      if(widget.c.isShowWebView.value == true) {
+      if(isShowWebViewFull) {
         widget.c.requestPasswordToken(type: BioConstants.REQUEST_PASSWORD_TOKEN_DELETE_CARD);
       } else {
         showWebView();
@@ -654,7 +653,7 @@ class BioRouterState extends State<BioContainer> {
     }
 
 
-    if(widget.c.isShowWebView.value == true) {
+    if(isShowWebViewFull) {
       widget.c.requestDeleteCard();
     } else {
       showWebView();
@@ -669,7 +668,7 @@ class BioRouterState extends State<BioContainer> {
     // BootpayPrint('requestPasswordForPay : ${await isAblePasswordToken()}, ${widget.c.isShowWebView.value}');
 
     if(!await isAblePasswordToken()) {
-      if(widget.c.isShowWebView.value == true) {
+      if(isShowWebViewFull) {
         // widget.webView?.requestPasswordToken();
         widget.c.requestPasswordToken(type: BioConstants.REQUEST_PASSWORD_TOKEN_FOR_PASSWORD_FOR_PAY);
       } else {
@@ -679,7 +678,7 @@ class BioRouterState extends State<BioContainer> {
       return;
     }
 
-    if(widget.c.isShowWebView.value == true) {
+    if(isShowWebViewFull) {
       widget.c.requestPasswordForPay();
     } else {
       showWebView();
@@ -779,7 +778,7 @@ class BioRouterState extends State<BioContainer> {
         // BootpayBio().dismiss(context);
       }
     } on PlatformException catch (e) {
-      if(widget.onError != null) { widget.onError!("생체인식에 실패하였습니다."); }
+      if(widget.onError != null) { widget.onError!('{"event":"error","error_code":"BIOMETRIC_FAILED","message":"생체인식에 실패하였습니다."}'); }
       // if(widget.onError != null) { widget.onError!(e.toString()); }
       bootpayClose();
       // if(widget.onClose != null) { widget.onClose!(); }
@@ -948,7 +947,7 @@ class BioRouterState extends State<BioContainer> {
 
   goTotalPay() {
     // widget.c.requestTotalPay();
-    if(widget.c.isShowWebView.value == true) {
+    if(isShowWebViewFull) {
       // widget.c.requestBioForPay(getOTPValue(secretKey, serverUnixTime));
       widget.c.requestTotalPay();
     } else {
@@ -961,17 +960,19 @@ class BioRouterState extends State<BioContainer> {
   showWebView({bool? isShowWebViewHalf}) {
     BootpayPrint("showWebView : ${widget.c.isShowWebView.value} ${isShowWebViewHalf}");
 
-    if(widget.c.isShowWebView.value == false) {
+    final bool isHalf = isShowWebViewHalf ?? false;
+    if(widget.c.isShowWebView.value == false || widget.c.isShowWebViewHalfSize.value != isHalf) {
       if(mounted) {
         setState(() {
           widget.c.isShowWebView.value = true;
-          if(isShowWebViewHalf != null) {
-            widget.c.isShowWebViewHalfSize.value = isShowWebViewHalf;
-          }
+          widget.c.isShowWebViewHalfSize.value = isHalf;
         });
       }
     }
   }
+
+  // 사용자가 입력할 수 있는 전체 크기 웹뷰가 떠 있는지
+  bool get isShowWebViewFull => widget.c.isShowWebView.value == true && widget.c.isShowWebViewHalfSize.value == false;
 
   showCardView() {
     if(widget.c.isShowWebView.value == true) {

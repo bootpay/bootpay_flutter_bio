@@ -19,8 +19,8 @@ class BioDebounceCloseController extends GetxController {
 
       if(isBootpayShow == false) return;
       
-      if (onClose != null) onClose();
       isBootpayShow = false;
+      if (onClose != null) onClose();
 
     });
   }

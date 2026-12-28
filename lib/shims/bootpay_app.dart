@@ -14,6 +14,7 @@ import '../models/bio_theme_data.dart';
 
 class BootpayPlatform extends BootpayBioApi {
   bool isShowModal = false;
+  int _modalSession = 0;
   BioContainer? bioContainer;
   final BioDebounceCloseController closeController = Get.put(BioDebounceCloseController());
   // final BioController c = Get.put(BioController());
@@ -90,6 +91,15 @@ class BootpayPlatform extends BootpayBioApi {
       closeController.isBootpayShow = false;
     }
 
+    // 한 번 띄운 결제창의 onClose 는 한 번만 알린다
+    final int session = ++_modalSession;
+    bool isCloseNotified = false;
+    void closeOnce() {
+      if(isCloseNotified) return;
+      isCloseNotified = true;
+      if (onClose != null) onClose();
+    }
+
     bioContainer = BioContainer(
       key: key,
       payload: payload,
@@ -99,7 +109,7 @@ class BootpayPlatform extends BootpayBioApi {
       bioCardMoreIcon: bioCardMoreIcon,
       onCancel: onCancel,
       onError: onError,
-      onClose: onClose,
+      onClose: closeOnce,
       // onCloseHardware: onCloseHardware,
       onIssued: onIssued,
       onConfirm: onConfirm,
@@ -121,12 +131,14 @@ class BootpayPlatform extends BootpayBioApi {
       },
     ).whenComplete(() {
       BootpayPrint("Modal bottom sheet completed, resetting flags");
+      // 닫히는 사이 새 결제창이 떴으면 그 창의 상태를 건드리지 않는다
+      if(session != _modalSession) return;
       isShowModal = false;
 
       if(closeController.isBootpayShow) { //즉시 실행
         BootpayPrint("bootpayClose call 즉시실행");
-        if (onClose != null) onClose();
         closeController.isBootpayShow = false;
+        closeOnce();
       }
 
       // closeController.isBootpayShow = false;
